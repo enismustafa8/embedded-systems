@@ -51,6 +51,13 @@
             <version>1.4.5.519</version>
         </dependency>
 
+        <!-- Jason BDI Agent Framework -->
+        <dependency>
+            <groupId>io.github.jason-lang</groupId>
+            <artifactId>jason-interpreter</artifactId>
+            <version>3.3.0</version>
+        </dependency>
+
         <!-- Testing -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -65,6 +72,9 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>bg.embedded.App</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>

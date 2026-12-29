@@ -1,0 +1,11 @@
+MAS embedded_systems {
+    infrastructure: Centralised
+
+    environment: bg.embedded.env.EmbeddedEnvironment
+
+    agents:
+        monitor;
+
+    aslSourcePath:
+        "src/main/resources/agents";
+}
