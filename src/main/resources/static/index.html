@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AES Control Center</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="brand">
+            <h1>AES Control Center</h1>
+            <p>Adaptive Embedded Systems</p>
+        </div>
+
+        <div class="simulation-badge">
+            SIMULATION MODE
+        </div>
+    </header>
+
+    <nav class="navigation">
+        <button class="nav-button active" data-page="overview">
+            Overview
+        </button>
+        <button class="nav-button" data-page="devices">
+            Devices
+        </button>
+        <button class="nav-button" data-page="agents" disabled>
+            Agents
+        </button>
+        <button class="nav-button" data-page="tasks" disabled>
+            Tasks
+        </button>
+        <button class="nav-button" data-page="ontology" disabled>
+            Ontology
+        </button>
+        <button class="nav-button" data-page="history" disabled>
+            History
+        </button>
+    </nav>
+
+    <main class="workspace">
+
+        <section class="summary-grid">
+
+            <article class="summary-card">
+                <h3>System health</h3>
+                <span id="system-health">--</span>
+            </article>
+
+            <article class="summary-card">
+                <h3>Available nodes</h3>
+                <span id="available-nodes">--</span>
+            </article>
+
+            <article class="summary-card">
+                <h3>Failed devices</h3>
+                <span id="failed-devices">--</span>
+            </article>
+
+            <article class="summary-card">
+                <h3>Active sensors</h3>
+                <span id="active-sensors">--</span>
+            </article>
+
+        </section>
+
+        <section id="overview-page" class="page">
+
+            <div class="main-grid">
+
+                <article class="panel topology-panel">
+
+                    <div class="panel-header">
+                        <h2>System topology</h2>
+                        <span>Monitoring network</span>
+                    </div>
+
+                    <svg id="network-topology"
+                         viewBox="0 0 900 500"
+                         role="img"
+                         aria-label="Embedded systems network topology">
+                    </svg>
+
+                    <div class="topology-legend">
+                        <span class="legend operational">Operational</span>
+                        <span class="legend failed">Failed</span>
+                        <span class="legend overloaded">Overloaded</span>
+                        <span class="legend standby">Standby</span>
+                    </div>
+
+                </article>
+
+                <article class="panel device-panel">
+
+                    <div class="panel-header">
+                        <h2>Device inspector</h2>
+                    </div>
+
+                    <div id="device-details">
+                        <p>Select a device from the topology.</p>
+                    </div>
+
+                    <div class="device-actions">
+                        <button id="fail-button"
+                                class="danger-button" disabled>
+                            Inject fault
+                        </button>
+
+                        <button id="recover-button"
+                                class="recover-button" disabled>
+                            Recover device
+                        </button>
+                    </div>
+
+                </article>
+
+            </div>
+
+            <article class="panel">
+
+                <div class="panel-header">
+                    <h2>Sensor telemetry</h2>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sensor</th>
+                                <th>Device</th>
+                                <th>Type</th>
+                                <th>Value</th>
+                                <th>Last measurement</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="sensor-table"></tbody>
+                    </table>
+                </div>
+
+            </article>
+
+        </section>
+
+        <section id="devices-page" class="page" hidden>
+
+            <article class="panel">
+
+                <div class="panel-header">
+                    <h2>Device inventory</h2>
+                </div>
+
+                <div id="device-grid" class="device-grid"></div>
+
+            </article>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <span>AES Control Center | v1.0</span>
+        <span id="connection-status" role="status">Connecting...</span>
+        <span id="last-update">Last update: --</span>
+    </footer>
+
+</body>
+</html>
