@@ -3,6 +3,7 @@ package bg.embedded.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import bg.embedded.agents.AgentRunner;
 import bg.embedded.ontology.OntologyService;
 import bg.embedded.simulation.SimulatedDeviceLoader;
 import bg.embedded.simulation.SimulatedSensorLoader;
@@ -31,4 +32,9 @@ public class SimulationConfig {
                 sensorLoader.loadSensors()
         );
     }
+
+    @Bean(initMethod = "start")
+        public AgentRunner agentRunner(SimulationEngine simulationEngine) {
+        return new AgentRunner(simulationEngine);
+        }
 }
