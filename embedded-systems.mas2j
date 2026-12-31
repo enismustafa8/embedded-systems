@@ -5,6 +5,7 @@ MAS embedded_systems {
 
     agents:
         monitor;
+        allocator;
 
     aslSourcePath:
         "src/main/resources/agents";

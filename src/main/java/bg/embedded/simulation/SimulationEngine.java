@@ -74,7 +74,7 @@ public class SimulationEngine implements AutoCloseable {
                 return;
             }
         }
-        throw new IllegalArgumentException("There is no device with ID: " + deviceId);
+        throw new DeviceNotFoundException(deviceId);
     }
 
     public synchronized void recoverDevice(String deviceId) {
@@ -91,7 +91,7 @@ public class SimulationEngine implements AutoCloseable {
             }
         }
 
-        throw new IllegalArgumentException("There is no device with ID: " + deviceId);
+        throw new DeviceNotFoundException(deviceId);
     }
 
     public synchronized void start(){
@@ -183,5 +183,25 @@ public class SimulationEngine implements AutoCloseable {
         }
 
         return List.copyOf(snapshots);
+    }
+
+    public synchronized void setDeviceBattery(String deviceId, double batteryPercent){
+        for(SimulatedDevice device : devices){
+            if(device.getDeviceId().equals(deviceId)){
+                device.setBatteryPercent(batteryPercent);
+                return;
+            }
+        }
+        throw new DeviceNotFoundException(deviceId);
+    }
+
+    public synchronized void setDeviceCpuLoad(String deviceId, double cpuLoad){
+        for(SimulatedDevice device : devices){
+            if(device.getDeviceId().equals(deviceId)){
+                device.setCpuLoad(cpuLoad);
+                return;
+            }
+        }
+        throw new DeviceNotFoundException(deviceId);
     }
 }
