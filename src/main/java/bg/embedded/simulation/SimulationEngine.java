@@ -16,8 +16,9 @@ public class SimulationEngine implements AutoCloseable {
     private ScheduledFuture<?> simulationTask;
     private final List<SimulatedSensor> sensors;
     private final Random random;
+    private final List<SimulatedTask> tasks;
 
-    public SimulationEngine(List<SimulatedDevice> devices, List<SimulatedSensor> sensors) {
+    public SimulationEngine(List<SimulatedDevice> devices, List<SimulatedSensor> sensors, List<SimulatedTask> tasks) {
 
         if (devices == null || devices.isEmpty()) {
             throw new IllegalArgumentException("Device list must not be null or empty!");
@@ -27,6 +28,11 @@ public class SimulationEngine implements AutoCloseable {
             throw new IllegalArgumentException("Sensor list must not be null!");
         }
 
+        if (tasks == null) {
+            throw new IllegalArgumentException("Tasks cannot be null");
+        }
+
+        this.tasks = List.copyOf(tasks);
         this.devices = List.copyOf(devices);
         this.sensors = List.copyOf(sensors);
         this.random = new Random();
@@ -34,7 +40,11 @@ public class SimulationEngine implements AutoCloseable {
     }
 
     public SimulationEngine(List<SimulatedDevice> devices) {
-        this(devices, List.of());
+        this(devices, List.of(), List.of());
+    }
+
+    public SimulationEngine(List<SimulatedDevice> devices, List<SimulatedSensor> sensors) {
+        this(devices, sensors, List.of());
     }
 
     public synchronized void tick(){
@@ -203,5 +213,85 @@ public class SimulationEngine implements AutoCloseable {
             }
         }
         throw new DeviceNotFoundException(deviceId);
+    }
+
+    public synchronized List<TaskSnapshot> getTaskSnapshots() {
+        List<TaskSnapshot> snapshots = new ArrayList<>();
+
+        for (SimulatedTask task : tasks) {
+            TaskSnapshot snapshot = new TaskSnapshot(
+                task.getIndividualName(),
+                task.getTaskId(),
+                task.getPriority(),
+                task.getExecutionTime(),
+                task.getMeasurementInterval(),
+                task.getAssignedDeviceId(),
+                task.getState()
+                );
+
+            snapshots.add(snapshot);
+        }
+        return List.copyOf(snapshots);
+    }
+    
+    public synchronized List<TaskSnapshot> getTasksAssignedTo(String deviceId) {
+
+        if (deviceId == null || deviceId.isBlank()) {
+            throw new IllegalArgumentException("Invalid device ID");
+        }
+
+        List<TaskSnapshot> result = new ArrayList<>();
+        for (TaskSnapshot task : getTaskSnapshots()) {
+            if (deviceId.equals(task.assignedDeviceId()) && task.state() == TaskState.RUNNING) {
+                result.add(task);
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    public synchronized void interruptTask(String taskId) {
+        for (SimulatedTask task : tasks) {
+            if (task.getTaskId().equals(taskId)) {
+                task.interrupt();
+                return;
+            }
+        }
+
+        throw new IllegalArgumentException("Task not found: " + taskId);
+    }
+
+    public synchronized void assignTask(String taskId, String deviceId) {
+
+        SimulatedDevice target = null;
+
+        for (SimulatedDevice device : devices) {
+            if (device.getDeviceId().equals(deviceId)) {
+                target = device;
+                break;
+            }
+        }
+
+        if (target == null) {
+            throw new DeviceNotFoundException(deviceId);
+        }
+
+        if (target.getState() != DeviceState.OPERATIONAL
+                || target.getBatteryPercent() <= 20
+                || target.getCpuLoad() >= 85) {
+            throw new IllegalStateException(
+                "Device is not available: " + deviceId
+            );
+        }
+
+        for (SimulatedTask task : tasks) {
+            if (task.getTaskId().equals(taskId)) {
+                task.assignTo(deviceId);
+                return;
+            }
+        }
+
+        throw new IllegalArgumentException(
+            "Task not found: " + taskId
+        );
     }
 }
